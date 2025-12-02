@@ -51,6 +51,16 @@ def save_to_json(data: list):
     """Save the list of students to the JSON file."""
     with open(JSON_FILENAME, 'w') as file:
         json.dump(data, file, indent=4)
+        
+def get_student_dictionary() -> dict:
+    """
+    Reads the JSON data and converts it into a dictionary (Hash Map)
+    where keys are student IDs and values are student objects.
+    This enables O(1) time complexity for lookups.
+    """
+    data = load_json()
+    student_map = {student["id"]: student for student in data}
+    return student_map
 
 @app.post(
     "/students",
@@ -103,11 +113,11 @@ def all_students(limit: int = 5, page: int = 1, search: str | None = None):
 
 @app.get("/students/{student_id}", response_model=StudentView)
 def get_student(student_id: str):
-    db_data = load_json()
+        
+    student_map = get_student_dictionary()
 
-    for student in db_data:
-        if student["id"] == student_id:
-            return student
+    if student_id in student_map:
+        return student_map[student_id]
     
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
